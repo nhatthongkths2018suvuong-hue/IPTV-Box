@@ -23,11 +23,11 @@ jobs:
         with:
           gradle-version: 8.7
 
-      - name: Build debug APK
-        run: gradle assembleDebug --no-daemon
+      - name: Build release APK (đã tối ưu, đã ký)
+        run: gradle assembleRelease --no-daemon
 
       - name: Đổi tên APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk BanMoi.apk
+        run: cp app/build/outputs/apk/release/app-release.apk BanMoi.apk
 
       - name: Lưu APK vào Artifacts
         uses: actions/upload-artifact@v4
