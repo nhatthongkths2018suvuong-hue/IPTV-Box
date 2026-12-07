@@ -630,7 +630,7 @@ class MainActivity : AppCompatActivity() {
         videoHost.isFocusable = false
         currentFocus?.clearFocus()
         if (!isTv) requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE   // điện thoại: tự xoay ngang
-        setImmersive(true)
+        applyImmersive(true)
         applyLayoutMode()
     }
 
@@ -649,7 +649,7 @@ class MainActivity : AppCompatActivity() {
         divider.visibility = View.VISIBLE
         videoHost.isClickable = true
         videoHost.isFocusable = true
-        setImmersive(false)
+        applyImmersive(false)
         if (!isTv) requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_USER              // trả lại theo cài đặt xoay của máy
         applyLayoutMode()
         // Kênh vẫn phát tiếp ở khung nhỏ. Đưa danh sách về đúng nguồn/nhóm của kênh đang xem, tiêu điểm vào kênh đó.
@@ -669,7 +669,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     // Ẩn/hiện thanh trạng thái + thanh điều hướng, và cho video tràn cả vùng tai thỏ khi xem toàn màn hình
-    private fun setImmersive(on: Boolean) {
+    private fun applyImmersive(on: Boolean) {
         try {
             val c = WindowCompat.getInsetsController(window, window.decorView)
             if (on) {
@@ -731,7 +731,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (hasFocus && fullscreen) setImmersive(true)
+        if (hasFocus && fullscreen) applyImmersive(true)
     }
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
@@ -992,7 +992,7 @@ class MainActivity : AppCompatActivity() {
         }
         bg {
             val text = fetchMainList()
-            runOnUibg {
+            runOnUiThread {
                 if (isFinishing) return@runOnUiThread
                 var changed = false
                 listMsg = ""
@@ -1085,7 +1085,7 @@ class MainActivity : AppCompatActivity() {
                 if (cached != null) {
                     val list = parseChannels(cached)
                     if (list.isNotEmpty()) {
-                        runOnUibg {
+                        runOnUiThread {
                             if (!chanMap.containsKey(s.url)) {
                                 chanMap[s.url] = list
                                 textHash[s.url] = cached.hashCode()
@@ -1098,7 +1098,7 @@ class MainActivity : AppCompatActivity() {
             val text = httpGetText(s.url)
             val err = lastErr
             val head = lastHead
-            runOnUibg {
+            runOnUiThread {
                 if (isFinishing) return@runOnUiThread
                 val bad = text == null || text.isBlank() || isHtml(text)
                 // Chỉ mở trình duyệt ẩn khi có hy vọng: trang trung gian thật hoặc bị chặn tạm (403/429/503)
@@ -1337,12 +1337,12 @@ class MainActivity : AppCompatActivity() {
                 list = if (cached != null) parseChannels(cached) else null
                 if (list != null && cached != null) {
                     val l2: List<Ch> = list
-                    runOnUibg { if (!chanMap.containsKey(lastSrc)) { chanMap[lastSrc] = l2; textHash[lastSrc] = cached.hashCode() } }
+                    runOnUiThread { if (!chanMap.containsKey(lastSrc)) { chanMap[lastSrc] = l2; textHash[lastSrc] = cached.hashCode() } }
                 }
             }
             val k = list?.indexOfFirst { it.url == lastUrl } ?: -1
             if (k >= 0) {
-                runOnUibg {
+                runOnUiThread {
                     if (!isFinishing && !active && chanMap.containsKey(lastSrc)) playChannel(srcs.indexOfFirst { it.url == lastSrc }, k, false, true)
                 }
             }
@@ -1537,7 +1537,7 @@ class MainActivity : AppCompatActivity() {
             awaitSsl()
             val r = (if (retryCount == 0) quickResolve(c.url) else null) ?: resolveUrl(c.url)
             if (r.good) goodUa[c.url] = r.ua
-            runOnUibg { if (token == playToken) startStream(r) }
+            runOnUiThread { if (token == playToken) startStream(r) }
         }
     }
 
