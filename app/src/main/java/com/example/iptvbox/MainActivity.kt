@@ -45,6 +45,7 @@ import androidx.media3.common.VideoSize
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.decoder.ffmpeg.FfmpegAudioRenderer
+import androidx.media3.decoder.ffmpeg.FfmpegLibrary
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
@@ -470,6 +471,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun reloadWithFfmpeg() {
         if (ffmpegOn || playIdx < 0 || prefs.getBoolean("ffmpeg_blocked", false)) return
+        // Android 4.4: thư viện FFmpeg (dựng cho Android 5+) không nạp được thì bỏ qua, không dựng lại bộ phát
+        if (Build.VERSION.SDK_INT < 21 || !FfmpegLibrary.isAvailable()) return
         getSharedPreferences("crash", MODE_PRIVATE).edit().putBoolean("ffmpeg", true).commit()
         player.release()
         ready = false
