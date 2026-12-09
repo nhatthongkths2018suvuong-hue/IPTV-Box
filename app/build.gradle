@@ -1,0 +1,53 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+android {
+    namespace 'com.example.iptvbox'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.example.iptvbox'
+        minSdk 19
+        multiDexEnabled true
+        targetSdk 34
+        versionCode 5
+        versionName '1.4'
+        ndk { abiFilters 'armeabi-v7a', 'arm64-v8a' }
+        resConfigs 'vi', 'en'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+        coreLibraryDesugaringEnabled true
+    }
+    kotlinOptions { jvmTarget = '17' }
+    lint { abortOnError false; checkReleaseBuilds false }
+    signingConfigs {
+        // Khóa cố định nằm trong repo: mọi bản build đều cùng chữ ký nên cài đè (cập nhật) được, không phải gỡ app cũ.
+        release {
+            storeFile file('../keystore/iptvbox.jks')
+            storePassword 'iptvbox123'
+            keyAlias 'iptvbox'
+            keyPassword 'iptvbox123'
+        }
+    }
+    buildTypes {
+        release {
+            // Bản release: không debuggable, thu gọn code + tài nguyên -> APK nhẹ hơn, chạy nhanh hơn bản debug.
+            // Ký bằng khóa cố định (keystore/iptvbox.jks) để cài trực tiếp được. Nếu bản này gặp lỗi lạ, đổi minifyEnabled/shrinkResources thành false.
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.release
+        }
+    }
+}
+dependencies {
+    implementation 'androidx.multidex:multidex:2.0.1'
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'androidx.recyclerview:recyclerview:1.3.2'
+    implementation 'androidx.media3:media3-exoplayer:1.3.1'
+    implementation 'androidx.media3:media3-exoplayer-hls:1.3.1'
+    implementation 'org.jellyfin.media3:media3-ffmpeg-decoder:1.3.1+1'
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.4'
+}
