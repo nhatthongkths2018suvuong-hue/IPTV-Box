@@ -187,7 +187,7 @@ class MainActivity : AppCompatActivity() {
     private var curW = 0                      // độ phân giải video đang phát (hiện ở nhãn chất lượng)
     private var curH = 0
     private var retryCount = 0
-    private var lastErr = ""      // lỗi phát gần nhất (hiện lên màn hình để biết vì sao không lên hình)
+    private var playErr = ""      // lỗi phát gần nhất (hiện lên màn hình để biết vì sao không lên hình)
     private var trackNote = ""    // ghi chú khi máy không giải mã được video/âm thanh của kênh
     private var playToken = 0
     private var numBuf = ""
@@ -528,7 +528,7 @@ class MainActivity : AppCompatActivity() {
                 Player.STATE_READY -> {
                     ready = true
                     retryCount = 0
-                    lastErr = ""
+                    playErr = ""
                     statusV.text = "Trực tiếp" + (if (trackNote.isNotEmpty()) " - $trackNote" else "")
                 }
                 Player.STATE_BUFFERING -> statusV.text = if (ready) "Đang tải..." else "Đang kết nối..."
@@ -580,8 +580,8 @@ class MainActivity : AppCompatActivity() {
         override fun onPlayerError(error: PlaybackException) {
             ready = false
             val cause = error.cause?.message ?: error.message ?: ""
-            lastErr = error.errorCodeName.removePrefix("ERROR_CODE_") + (if (cause.isNotEmpty()) ": " + cause.take(70) else "")
-            dlog("loi phat: " + playUrl + " | " + lastErr + " | " + devInfo())
+            playErr = error.errorCodeName.removePrefix("ERROR_CODE_") + (if (cause.isNotEmpty()) ": " + cause.take(70) else "")
+            dlog("loi phat: " + playUrl + " | " + playErr + " | " + devInfo())
             scheduleRetry()
         }
     }
@@ -1542,7 +1542,7 @@ class MainActivity : AppCompatActivity() {
         playUrl = c.url
         playSrcUrl = srcs[si].url
         ui.removeCallbacks(retryR)
-        if (!auto) { retryCount = 0; lastErr = "" }
+        if (!auto) { retryCount = 0; playErr = "" }
         trackNote = ""
         if (goFull && !fullscreen && (isTv || !portrait())) enterFullscreen()
         ready = false
@@ -1591,7 +1591,7 @@ class MainActivity : AppCompatActivity() {
         updatePlayIcon()
     }
 
-    private fun errTail() = if (lastErr.isEmpty()) "" else " [$lastErr]"
+    private fun errTail() = if (playErr.isEmpty()) "" else " [$playErr]"
 
     // Mất mạng / luồng bị ngắt: tự kết nối lại tối đa 5 lần, cách nhau 4 giây
     private fun scheduleRetry() {
